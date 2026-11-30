@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PartyBox — игры для вечеринок</title>
+<style>
+:root{--bg:#0d1329;--card:#171f3d;--line:#2a3560;--tx:#eef1ff;--mut:#9aa6d6;--ac:#7c5cff;--ac2:#ff5c9d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f5ff;--card:#fff;--line:#dcdffa;--tx:#171b3a;--mut:#5b6494;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0d1329;--card:#171f3d;--line:#2a3560;--tx:#eef1ff;--mut:#9aa6d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px}.logo span{color:var(--ac2)}
+.sub{color:var(--mut);margin:2px 0 0;font-size:14px}
+.join{display:flex;gap:8px}
+input,select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+input{width:130px;text-transform:uppercase;letter-spacing:2px;text-align:center}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:600}
+.hero{margin:20px 0;padding:22px;border-radius:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.hero h1{margin:0 0 6px;font-size:26px}.hero p{margin:0;opacity:.9}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);width:100%}
+.chip{background:transparent;color:var(--tx);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:500}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
+.bar b{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.g .em{font-size:36px}.g h3{margin:0}.g p{margin:0;color:var(--mut);font-size:14px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);color:var(--mut)}
+.new{position:absolute;top:12px;right:52px;background:var(--ac2);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px}
+.fav{position:absolute;top:8px;right:8px;background:none;color:var(--mut);font-size:22px;padding:4px 8px}
+.fav.on{color:var(--ac2)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#modal.on{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto;position:relative;display:grid;gap:10px}
+.box p,.box h2{margin:0}.box p{color:var(--mut)}
+.x{position:absolute;top:8px;right:8px;background:none;color:var(--mut);font-size:24px}
+.code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;padding:10px;border-radius:14px;border:2px dashed var(--ac)}
+html{scroll-behavior:smooth}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.g{animation:up .45s both;transition:transform .2s,box-shadow .2s,border-color .2s}.g:nth-child(2n){animation-delay:.05s}.g:nth-child(3n){animation-delay:.1s}
+.g:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,0,0,.25);border-color:var(--ac)}
+button{transition:transform .15s,filter .2s,background .2s,border-color .2s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.96)}
+#modal{display:flex;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;backdrop-filter:blur(6px)}
+#modal.on{opacity:1;visibility:visible}#modal.on .box{animation:pop .35s cubic-bezier(.2,.9,.3,1.15)}
+.hd{display:flex;align-items:center;gap:12px;margin:-20px -20px 4px;padding:18px 20px;border-radius:20px 20px 0 0;color:#fff;background:linear-gradient(135deg,var(--gc,var(--ac)),var(--ac2))}
+.hd .big{font-size:42px}.hd h2{color:#fff}.box .code{border-color:var(--gc,var(--ac))}
+.go2{background:var(--gc,var(--ac));width:100%;padding:14px;font-size:17px}
+.word{font-size:34px;font-weight:800;text-align:center;padding:22px 0;animation:up .3s both;color:var(--tx)}
+.tm{font-size:30px;font-weight:700;text-align:center;color:var(--gc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="logo">party<span>box</span></div><p class="sub">Игры для вечеринок</p></div>
+ <div class="join"><input id="code" maxlength="4" placeholder="КОД" aria-label="Код комнаты"><button id="joinBtn">Войти</button></div>
+</header>
+<div class="hero"><h1>17 игр для компании</h1><p>На вечеринку, посиделки с друзьями или свидание. Всё в одном месте.</p></div>
+
+<div class="panel">
+ <div class="row"><span class="lbl">Как играем</span><span id="fMode"></span></div>
+ <div class="row"><span class="lbl">Количество игроков</span><span id="fPl"></span></div>
+ <div class="row"><span class="lbl">Настроение</span><span id="fMood"></span></div>
+ <div class="row"><button class="chip" id="reset">Сбросить фильтры</button></div>
+</div>
+
+<div class="bar">
+ <b id="count"></b>
+ <div class="row">
+  <input id="q" placeholder="Поиск игры" style="width:150px;text-transform:none;letter-spacing:0;text-align:left"><button class="chip" id="rnd">🎲 Случайная</button><button class="chip" id="favOnly">♥ Избранное</button>
+  <select id="sort" aria-label="Сортировка"><option value="pop">По популярности</option><option value="new">Сначала новые</option><option value="az">По алфавиту</option></select>
+ </div>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+const G=[
+["Шпион","🕵️","Все знают место, кроме шпиона. Задавайте вопросы и вычисляйте его.","each",3,10,"bluff",98,0],
+["Мафия","🌙","Классика: город засыпает, мафия просыпается. Кто окажется предателем?","each",5,10,"bluff",95,0],
+["Крокодил","🐊","Показывайте слово жестами, остальные угадывают. Без слов и звуков.","one",3,10,"warm",90,0],
+["Объясни слово","💬","Объясняйте слова так, чтобы команда угадала до конца таймера.","one",4,10,"words",88,0],
+["Квиз-баттл","🧠","Вопросы на эрудицию. Кто быстрее и точнее, тот и чемпион.","each",2,10,"brain",85,0],
+["Правда или ложь","🤥","Расскажите историю: поверят ли вам друзья?","each",3,8,"bluff",80,0],
+["Ассоциации","🔗","Загадайте слово и подскажите одним словом. Совпадёте с командой?","each",3,8,"words",78,1],
+["Кто я?","❓","Слово на лбу видят все, кроме вас. Угадайте его по подсказкам.","one",3,10,"warm",75,0],
+["Виселица","🔤","Дуэль на двоих: угадайте слово, пока не закончились попытки.","one",2,2,"words",70,0],
+["Города","🏙️","Цепочка городов по последней букве. Не ошибитесь и не повторитесь.","one",2,6,"words",65,0],
+["Я никогда не…","🙈","Признавайтесь, что вы делали, а что нет. Узнаете друг друга лучше.","one",3,10,"warm",72,1],
+["Блеф-викторина","🎭","Придумайте правдоподобный ответ и заставьте друзей в него поверить.","each",3,8,"bluff",68,1],
+["Эмодзи-загадки","😎","Угадайте фильм, песню или слово по набору эмодзи.","each",2,8,"brain",60,1],
+["Быстрые слова","⚡","Соберите как можно больше слов из набора букв за минуту.","both",2,6,"words",58,0],
+["Что общего?","🧩","Найдите связь между словами раньше остальных.","each",2,8,"brain",55,1],
+["Викторина с ботами","🤖","Сразитесь с тремя ботами в быстрой викторине. Кто умнее?","bot",1,4,"brain",92,1],
+["Геогессер","🌍","Угадайте на карте, где находится место по подсказкам. Чем ближе, тем больше очков.","one",1,6,"brain",94,1]
+].map(a=>({n:a[0],e:a[1],d:a[2],m:a[3],min:a[4],max:a[5],mood:a[6],pop:a[7],isNew:a[8]}));
+const MOODS={warm:"Для разогрева",brain:"На эрудицию",words:"Слова и ассоциации",bluff:"Обман и блеф"};
+const MODES={one:"На одном телефоне",each:"Каждый со своего",bot:"С ботами"};
+const S={mode:null,pl:null,mood:null,fav:false,favs:new Set()};
+try{JSON.parse(localStorage.getItem("pb-favs")||"[]").forEach(x=>S.favs.add(x))}catch(e){}
+const $=id=>document.getElementById(id);
+function chips(el,items,key){
+ el.innerHTML="";
+ items.forEach(([v,t])=>{const b=document.createElement("button");b.className="chip"+(S[key]===v?" on":"");b.textContent=t;
+  b.onclick=()=>{S[key]=S[key]===v?null:v;draw()};el.appendChild(b)});
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
+function plural(n){const a=n%10,b=n%100;return b>10&&b<15?"игр":a==1?"игра":a>1&&a<5?"игры":"игр"}
+function draw(){
+ chips($("fMode"),Object.entries(MODES),"mode");
+ chips($("fPl"),[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6+"]],"pl");
+ chips($("fMood"),Object.entries(MOODS),"mood");
+ $("favOnly").classList.toggle("on",S.fav);
+ let l=G.filter(g=>(!S.mode||g.m===S.mode||g.m==="both")&&(!S.pl||(S.pl===6?g.max>=6:g.min<=S.pl&&g.max>=S.pl))&&(!S.mood||g.mood===S.mood)&&(!S.fav||S.favs.has(g.n))&&(!S.q||g.n.toLowerCase().includes(S.q)||g.d.toLowerCase().includes(S.q)));
+ const s=$("sort").value;
+ l.sort(s==="az"?(a,b)=>a.n.localeCompare(b.n,"ru"):s==="new"?(a,b)=>b.isNew-a.isNew||b.pop-a.pop:(a,b)=>b.pop-a.pop);
+ window.cur=l;$("count").textContent=(S.fav?"Избранное":"Все игры")+" · "+l.length+" "+plural(l.length);
+ const gr=$("grid");gr.innerHTML="";
+ if(!l.length){gr.innerHTML='<div class="empty">Ничего не нашлось. Попробуйте сбросить фильтры.</div>';return}
+ l.forEach(g=>{
+  const c=document.createElement("div");c.className="g";
+  const on=S.favs.has(g.n);
+  c.innerHTML=(g.isNew?'<span class="new">NEW</span>':'')+'<button class="fav'+(on?' on':'')+'" aria-label="В избранное">'+(on?'♥':'♡')+'</button><div class="em">'+g.e+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><div class="tags"><span class="tag">👥 '+(g.min===g.max?g.min:g.min+"–"+g.max)+'</span><span class="tag">'+MOODS[g.mood]+'</span><span class="tag">'+(g.m==="both"?"Любой формат":MODES[g.m])+'</span></div><button class="go">Играть</button>';
+  c.querySelector(".fav").onclick=()=>{S.favs.has(g.n)?S.favs.delete(g.n):S.favs.add(g.n);try{localStorage.setItem("pb-favs",JSON.stringify([...S.favs]))}catch(e){};draw()};
+  c.querySelector(".go").onclick=()=>openGame(g);
+  gr.appendChild(c)});
+}
+const R={"Шпион":"Всем приходит место, шпиону — нет. По очереди задавайте вопросы, затем голосуйте.","Мафия":"Ведущий раздаёт роли. Ночью мафия выбирает жертву, днём город голосует.","Крокодил":"Ведущий показывает слово жестами, без звуков. Остальные угадывают.","Объясни слово":"Объясняйте слово другими словами, не называя однокоренные. Таймер — минута.","Квиз-баттл":"Отвечайте на вопросы быстрее соперников. За верный ответ — очки.","Правда или ложь":"Расскажите историю о себе. Остальные голосуют: правда или выдумка.","Ассоциации":"Каждый пишет ассоциацию к слову. Совпавшие ответы приносят очки.","Кто я?":"Слово на лбу видят все, кроме вас. Задавайте вопросы с ответом «да» или «нет».","Виселица":"Один загадывает слово, второй называет буквы. Ошибок можно сделать шесть.","Города":"Называйте город на последнюю букву предыдущего. Повторы запрещены.","Я никогда не…":"Называйте то, чего вы не делали. Кто делал, загибает палец.","Блеф-викторина":"Придумайте ложный ответ на вопрос. Угадавшие правду получают очки.","Эмодзи-загадки":"Угадайте фильм, песню или слово по цепочке эмодзи.","Быстрые слова":"За минуту составьте как можно больше слов из набора букв.","Что общего?":"Найдите связь между тремя словами раньше остальных."};
+const rooms={};
+function closeM(){$("modal").classList.remove("on")}
+function openGame(g,code){
+ if(g.m==="bot")return openBots(g);
+ return lobby(g,code)}
+function oldGame(g,code){
+ code=code||Math.random().toString(36).slice(2,6).toUpperCase();
+ const r=rooms[code]=rooms[code]||{g:g,pl:[]};
+ const m=$("modal");
+ m.innerHTML='<div class="box"><button class="x" id="mx" aria-label="Закрыть">×</button><div class="em" style="font-size:36px">'+g.e+'</div><h2>'+g.n+'</h2><b>Как играть</b><p>'+(R[g.n]||g.d)+'</p><div class="code">'+code+'</div><div class="row"><button id="cp">Копировать код</button></div><b>Игроки ('+r.pl.length+')</b><div class="row" id="pls"></div><div class="row"><input id="pn" maxlength="16" placeholder="Имя" style="width:130px;text-transform:none;letter-spacing:0;text-align:left"><button id="pa">Добавить</button><button class="chip" id="pf">Кто ходит первым?</button></div></div>';
+ m.classList.add("on");
+ r.pl.forEach(n=>{const s=document.createElement("span");s.className="tag";s.textContent=n;$("pls").appendChild(s)});
+ m.onclick=e=>{if(e.target===m)closeM()};
+ $("mx").onclick=closeM;
+ $("cp").onclick=()=>{try{navigator.clipboard.writeText(code)}catch(e){}toast("Код "+code+" скопирован")};
+ const add=()=>{const v=$("pn").value.trim();if(!v)return;if(r.pl.length>=g.max)return toast("Максимум игроков: "+g.max);r.pl.push(v);openGame(g,code)};
+ $("pa").onclick=add;
+ $("pn").onkeydown=e=>{if(e.key==="Enter")add()};
+ $("pf").onclick=()=>r.pl.length?toast(r.pl[Math.floor(Math.random()*r.pl.length)]+" ходит первым"):toast("Сначала добавьте игроков");
+}
+const QZ=[["Столица Австралии?",["Канберра","Сидней","Мельбурн","Перт"]],["Сколько планет в Солнечной системе?",["8","7","9","10"]],["Какой океан самый большой?",["Тихий","Атлантический","Индийский","Северный Ледовитый"]],["Кто написал «Война и мир»?",["Лев Толстой","Достоевский","Чехов","Пушкин"]],["Химический символ золота?",["Au","Ag","Fe","Go"]],["В каком году человек впервые полетел в космос?",["1961","1957","1969","1975"]],["Сколько струн у классической гитары?",["6","4","5","7"]],["Какое животное самое высокое?",["Жираф","Слон","Лось","Верблюд"]],["Столица Японии?",["Токио","Киото","Осака","Нагоя"]],["Сколько минут в сутках?",["1440","1240","1640","1360"]]];
+const BOTS=[["Бот Макс",.85],["Бот Лиза",.65],["Бот Гена",.4]];
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function openBots(g){
+ const qs=sh(QZ).slice(0,8),sc={"Вы":0};BOTS.forEach(b=>sc[b[0]]=0);let i=0;
+ const m=$("modal");m.classList.add("on");m.onclick=e=>{if(e.target===m)closeM()};
+ const wrap=h=>{m.innerHTML='<div class="box"><button class="x" id="mx" aria-label="Закрыть">×</button>'+h+'</div>';$("mx").onclick=closeM};
+ const rank=()=>Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+ const board=()=>rank().map(e=>'<span class="tag">'+e[0]+': '+e[1]+'</span>').join("");
+ function show(){
+  if(i>=qs.length){
+   const r=rank(),top=Math.max(...BOTS.map(b=>sc[b[0]]));
+   const msg=sc["Вы"]>top?"Вы победили! 🏆":sc["Вы"]===top?"Ничья с лучшим ботом 🤝":"Победил бот. Реванш? 😏";
+   wrap('<div class="em" style="font-size:36px">🏁</div><h2>'+msg+'</h2>'+r.map((e,k)=>'<p>'+["🥇","🥈","🥉","4."][k]+' <b style="color:var(--tx)">'+e[0]+'</b> — '+e[1]+' из '+qs.length+'</p>').join("")+'<div class="row"><button id="again">Ещё раз</button><button class="chip" id="cl">Закрыть</button></div>');
+   $("again").onclick=()=>openBots(g);$("cl").onclick=closeM;return;
+  }
+  const q=qs[i][0],right=qs[i][1][0],opts=sh(qs[i][1]);
+  wrap('<div class="em" style="font-size:36px">🤖</div><h2>'+q+'</h2><p>Вопрос '+(i+1)+' из '+qs.length+'</p><div id="opts" style="display:grid;gap:8px">'+opts.map((t,k)=>'<button class="chip" data-k="'+k+'">'+t+'</button>').join("")+'</div><div class="row" id="sb">'+board()+'</div><div id="res"></div><div id="nx"></div>');
+  const bs=[...document.querySelectorAll("#opts button")];
+  bs.forEach(b=>b.onclick=()=>{
+   const pick=opts[+b.dataset.k];
+   bs.forEach(x=>{x.disabled=true;if(x.textContent===right){x.style.background="#1fa971";x.style.color="#fff"}});
+   if(pick===right)sc["Вы"]++;else{b.style.background="#e5484d";b.style.color="#fff"}
+   const ok=BOTS.filter(x=>Math.random()<x[1]);ok.forEach(x=>sc[x[0]]++);
+   $("res").innerHTML='<p>'+(pick===right?"Верно! ✅":"Неверно ❌")+' Боты ответили верно: '+(ok.length?ok.map(x=>x[0]).join(", "):"никто")+'</p>';
+   $("sb").innerHTML=board();
+   $("nx").innerHTML='<button id="nb">'+(i+1<qs.length?"Дальше":"Результаты")+'</button>';
+   $("nb").onclick=()=>{i++;show()};
+  });
+ }
+ show();
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+let TM;
+const col=g=>"hsl("+(G.indexOf(g)*47%360)+" 75% 55%)";
+const hd=g=>'<div class="hd"><span class="big">'+g.e+'</span><h2>'+g.n+'</h2></div>';
+function shell(g,h){const m=$("modal");m.classList.add("on");m.onclick=e=>{if(e.target===m){clearInterval(TM);closeM()}};m.innerHTML='<div class="box" style="--gc:'+col(g)+'"><button class="x" id="mx" aria-label="Закрыть">×</button>'+h+'</div>';$("mx").onclick=()=>{clearInterval(TM);closeM()}}
+function lobby(g,code){
+ code=code||Math.random().toString(36).slice(2,6).toUpperCase();
+ const r=rooms[code]=rooms[code]||{g:g,pl:[]};
+ shell(g,hd(g)+'<p>'+(R[g.n]||g.d)+'</p><div class="code">'+code+'</div><div class="row"><button class="chip" id="cp">Копировать код</button></div><b>Игроки ('+r.pl.length+'/'+g.max+'), минимум '+g.min+'</b><div class="row" id="pls"></div><div class="row"><input id="pn" maxlength="16" placeholder="Имя" style="width:130px;text-transform:none;letter-spacing:0;text-align:left"><button id="pa">Добавить</button></div><button class="go2" id="st">Начать игру</button>');
+ r.pl.forEach((n,k)=>{const s=document.createElement("button");s.className="chip";s.textContent=n+" ×";s.onclick=()=>{r.pl.splice(k,1);lobby(g,code)};$("pls").appendChild(s)});
+ $("cp").onclick=()=>{try{navigator.clipboard.writeText(code)}catch(e){}toast("Код "+code+" скопирован")};
+ const add=()=>{const v=$("pn").value.trim();if(!v)return;if(r.pl.length>=g.max)return toast("Максимум игроков: "+g.max);r.pl.push(v);lobby(g,code)};
+ $("pa").onclick=add;$("pn").onkeydown=e=>{if(e.key==="Enter")add()};
+ $("st").onclick=()=>r.pl.length<g.min?toast("Нужно игроков: "+g.min):play(g,r.pl);
+}
+const T={"Геогессер":3,"Шпион":1,"Мафия":1,"Крокодил":2,"Объясни слово":2,"Кто я?":2};
+function play(g,pl){(T[g.n]===1?reveal:T[g.n]===2?timer:T[g.n]===3?geo:deck)(g,pl)}
+function reveal(g,pl){
+ const n=pl.length;let roles,i=0;
+ if(g.n==="Шпион"){const loc=sh(["Пляж","Школа","Больница","Кино","Аэропорт","Цирк"])[0];roles=pl.map(()=>"Место: "+loc);roles[Math.floor(Math.random()*n)]="Вы ШПИОН 🕵️"}
+ else{const mf=Math.max(1,Math.floor(n/3));roles=sh(pl.map((_,k)=>k<mf?"Вы МАФИЯ 🔪":k===mf&&n>=5?"Вы ВРАЧ 💊":"Вы МИРНЫЙ 🙂"))}
+ (function step(){
+  if(i>=n){shell(g,hd(g)+'<h2>Роли розданы!</h2><p>'+(g.n==="Шпион"?"Задавайте вопросы по очереди и найдите шпиона.":"Город засыпает. Ведущий начинает ночь.")+'</p><button class="go2" id="ok">Готово</button>');$("ok").onclick=closeM;return}
+  shell(g,hd(g)+'<p>Передайте телефон:</p><div class="word">'+esc(pl[i])+'</div><button class="go2" id="sh">Показать роль</button>');
+  $("sh").onclick=()=>{shell(g,hd(g)+'<div class="word">'+roles[i]+'</div><p>Запомните и скройте экран.</p><button class="go2" id="nx">Скрыть и передать</button>');$("nx").onclick=()=>{i++;step()}}
+ })();
+}
+const WORDS=["Слон","Самолёт","Пицца","Футбол","Космонавт","Дождь","Робот","Мороженое","Гитара","Велосипед","Пират","Зеркало"];
+function timer(g,pl){
+ const tot={};pl.forEach(p=>tot[p]=0);let turn=0;
+ function round(){
+  const p=pl[turn%pl.length],ws=sh(WORDS);let k=0,s=0,t=60;
+  shell(g,hd(g)+'<p>Играет: <b>'+esc(p)+'</b></p><div class="tm" id="tm">60</div><div class="word" id="w">'+ws[0]+'</div><div class="row"><button id="y">✅ Угадали</button><button class="chip" id="s">⏭ Пропуск</button></div>');
+  const nx=()=>{k=(k+1)%ws.length;$("w").textContent=ws[k]};
+  $("y").onclick=()=>{s++;nx()};$("s").onclick=nx;
+  clearInterval(TM);TM=setInterval(()=>{if(!$("tm"))return clearInterval(TM);$("tm").textContent=--t;if(t<=0){clearInterval(TM);tot[p]+=s;turn++;
+   shell(g,hd(g)+'<h2>Время! '+esc(p)+': '+s+'</h2>'+Object.entries(tot).map(e=>'<p>'+esc(e[0])+' — '+e[1]+'</p>').join("")+'<button class="go2" id="nr">Следующий ход</button>');$("nr").onclick=round}},1000);
+ }
+ round();
+}
+const DECK={"Правда или ложь":["Расскажите про самый странный поступок","Расскажите, где вы были прошлым летом","Назовите факт о себе, в который никто не поверит","Расскажите о своём первом дне в школе"],"Я никогда не…":["Я никогда не опаздывал на важное событие","Я никогда не пел в караоке","Я никогда не терял телефон","Я никогда не засыпал в кино"],"Ассоциации":["Ассоциация к слову: море","Ассоциация к слову: зима","Ассоциация к слову: дом","Ассоциация к слову: дорога"],"Что общего?":["Кофе, ночь, экзамен","Лето, мороженое, пляж","Ключ, пароль, замок","Книга, дерево, лист"],"Эмодзи-загадки":["🦁👑","🚢🧊","🕷️🧑","🧙‍♂️💍"],"Города":["Начните с буквы М","Начните с буквы К","Начните с буквы С"],"Виселица":["Слово из 5 букв, тема «еда»","Слово из 6 букв, тема «животные»"],"Быстрые слова":["Составьте слова из букв: Р А К Е Т А","Составьте слова из букв: К О М П А Н И Я"]};
+function deck(g,pl){
+ const d=sh(DECK[g.n]||QZ.map(x=>x[0])).slice(0,6);let i=0;
+ (function step(){
+  if(i>=d.length){shell(g,hd(g)+'<h2>Игра окончена! 🎉</h2><p>Хорошо посидели.</p><button class="go2" id="ok">Закрыть</button>');$("ok").onclick=closeM;return}
+  shell(g,hd(g)+'<p>Ход: <b>'+esc(pl[i%pl.length])+'</b> · карточка '+(i+1)+'/'+d.length+'</p><div class="word">'+d[i]+'</div><button class="go2" id="nx">Дальше</button>');
+  $("nx").onclick=()=>{i++;step()}
+ })();
+}
+const PL=[["Париж",48.9,2.35,"Эйфелева башня, Лувр и багеты"],["Токио",35.7,139.7,"Самый большой мегаполис, суши и синкансэн"],["Каир",30,31.2,"Пирамиды Гизы и великий Нил"],["Рио-де-Жанейро",-22.9,-43.2,"Статуя Христа, карнавал и Копакабана"],["Нью-Йорк",40.7,-74,"Статуя Свободы и Таймс-сквер"],["Сидней",-33.9,151.2,"Оперный театр и пляж Бонди"],["Москва",55.75,37.6,"Красная площадь и Кремль"],["Кейптаун",-33.9,18.4,"Столовая гора и мыс Доброй Надежды"],["Лондон",51.5,-0.1,"Биг-Бен, Темза и красные автобусы"],["Мехико",19.4,-99.1,"Столица на высоте 2240 м, такос и пирамиды ацтеков"]];
+const LAND=[[[-168,66],[-140,70],[-95,72],[-80,68],[-62,58],[-55,50],[-67,44],[-76,35],[-81,25],[-97,26],[-97,17],[-88,15],[-80,9],[-85,10],[-92,14],[-105,20],[-117,32],[-125,42],[-125,50],[-135,58],[-150,60],[-165,60]],[[-55,60],[-45,60],[-20,70],[-20,82],[-60,82],[-70,76]],[[-80,9],[-72,12],[-60,10],[-50,0],[-35,-6],[-40,-20],[-48,-27],[-57,-36],[-65,-42],[-68,-55],[-73,-48],[-72,-30],[-76,-15],[-81,-5],[-78,2]],[[-10,36],[-9,43],[-5,48],[5,53],[10,58],[20,70],[40,68],[70,73],[100,77],[140,72],[180,68],[165,60],[140,52],[142,45],[130,35],[122,30],[120,22],[108,20],[105,10],[100,2],[97,17],[90,22],[80,15],[72,20],[67,25],[57,25],[50,30],[44,12],[35,30],[27,36],[22,37],[12,44],[0,38]],[[-17,21],[-6,36],[10,37],[32,31],[35,25],[43,12],[51,12],[40,-5],[40,-15],[32,-28],[20,-35],[12,-18],[9,-1],[8,5],[-8,4],[-17,14]],[[114,-22],[122,-18],[136,-12],[142,-11],[146,-19],[153,-27],[150,-37],[140,-38],[131,-31],[115,-34]],[[-5,50],[1,51],[0,57],[-5,58],[-6,54]],[[130,32],[135,35],[141,40],[145,44],[141,45],[138,38]]];
+function geo(g,pl){
+ const ps=sh(PL).slice(0,5),tot={};pl.forEach(p=>tot[p]=0);let r=0,u=0;
+ const hav=(a,b,c,d)=>{const f=Math.PI/180,x=Math.sin((c-a)*f/2)**2+Math.cos(a*f)*Math.cos(c*f)*Math.sin((d-b)*f/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+ (function turn(){
+  if(r>=ps.length){const rk=Object.entries(tot).sort((a,b)=>b[1]-a[1]);shell(g,hd(g)+'<h2>Итоги 🌍</h2>'+rk.map((e,k)=>'<p>'+(k+1)+'. <b style="color:var(--tx)">'+esc(e[0])+'</b> — '+e[1]+'</p>').join("")+'<button class="go2" id="ok">Закрыть</button>');$("ok").onclick=closeM;return}
+  const P=ps[r],p=pl[u];let gu=null,mk;
+  shell(g,hd(g)+'<p>'+esc(p)+' · раунд '+(r+1)+'/'+ps.length+'</p><h2>'+P[3]+'</h2><svg id="mp" viewBox="0 0 360 180" style="width:100%;border-radius:14px;background:#1b3a5c;cursor:crosshair;display:block">'+LAND.map(a=>'<polygon points="'+a.map(q=>(q[0]+180)+","+(90-q[1])).join(" ")+'" fill="#3d7a52" stroke="#2b5a3b" stroke-width=".4"/>').join("")+'</svg><p>Нажмите на карту, где это место.</p><button class="go2" id="gb" disabled style="opacity:.5">Угадать</button><div id="rs"></div>');
+  const mp=$("mp"),dot=(x,y,c)=>{const e=document.createElementNS("http://www.w3.org/2000/svg","circle");[["cx",x],["cy",y],["r",3],["fill",c],["stroke","#fff"],["stroke-width",".8"]].forEach(a=>e.setAttribute(a[0],a[1]));mp.appendChild(e);return e};
+  mp.onclick=e=>{if($("gb").dataset.d)return;const b=mp.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*360,y=(e.clientY-b.top)/b.height*180;gu=[90-y,x-180];if(mk)mk.remove();mk=dot(x,y,"#ff5c9d");$("gb").disabled=false;$("gb").style.opacity=1};
+  $("gb").onclick=()=>{
+   if($("gb").dataset.d){u++;if(u>=pl.length){u=0;r++}return turn()}
+   const d=hav(gu[0],gu[1],P[1],P[2]),s=Math.round(5000*Math.exp(-d/2000));tot[p]+=s;
+   dot(P[2]+180,90-P[1],"#1fa971");
+   $("rs").innerHTML='<p>Это был(а) <b style="color:var(--tx)">'+P[0]+'</b>. Ошибка: '+Math.round(d)+' км, +'+s+' очков</p>';
+   $("gb").dataset.d=1;$("gb").textContent="Дальше";mp.style.cursor="default"};
+ })();
+}
+$("q").oninput=e=>{S.q=e.target.value.trim().toLowerCase();draw()};
+$("rnd").onclick=()=>{const l=window.cur||G;l.length?openGame(l[Math.floor(Math.random()*l.length)]):toast("Нет игр под эти фильтры")};
+$("sort").onchange=draw;
+$("favOnly").onclick=()=>{S.fav=!S.fav;draw()};
+$("reset").onclick=()=>{S.mode=S.pl=S.mood=null;S.fav=false;draw()};
+$("joinBtn").onclick=()=>{const v=$("code").value.trim().toUpperCase();if(v.length!==4)return toast("Введите 4-значный код комнаты");const r=rooms[v];r?openGame(r.g,v):toast("Комната "+v+" не найдена")};
+draw();
+</script>
+</body>
+</html>
