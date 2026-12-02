@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PartyBox — игры онлайн</title>
+<style>
+:root{--card:#1f1b52;--line:#34307a;--mut:#b4aee8;--red:#d62f3b;--grn:#10b27a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 30% 0,#352a80,#120e33 60%) fixed;color:#fff;font:600 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.b1,.b2{position:fixed;border-radius:50%;z-index:0;pointer-events:none}
+.b1{width:260px;height:260px;right:-90px;bottom:-80px;background:radial-gradient(circle at 30% 30%,#9cf,#37c)}
+.b2{width:200px;height:200px;left:-80px;top:-60px;background:radial-gradient(circle at 30% 30%,#c9f,#74d)}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px;animation:up .4s both;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:30px;margin:6px 0;text-align:center;font-weight:900}
+.sub{color:var(--mut);text-align:center;margin:0 0 14px}
+.big{font-size:54px;text-align:center}
+input{width:100%;background:#191546;color:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;font:inherit;outline:0}
+input:focus{border-color:#7c6cff}
+.row{display:flex;gap:10px;align-items:center}
+.sx{display:flex;gap:4px;background:#191546;border:1px solid var(--line);border-radius:18px;padding:4px}
+.sx button{background:none;border:0;color:var(--mut);font-size:22px;width:46px;height:44px;border-radius:14px;cursor:pointer}
+.sx button.on{background:#2c3180;color:#7cc4ff}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;margin-top:14px;color:#fff;font:800 18px system-ui;cursor:pointer;background:linear-gradient(135deg,#d62f3b,#b3262c);transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.97)}
+.btn.g{background:linear-gradient(135deg,#10b27a,#0e9a6a)}
+.btn.o{background:transparent;border:2px solid #fff}
+.tg{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.sw{border:0;border-radius:999px;padding:8px 14px;color:#fff;font:800 13px system-ui;cursor:pointer;background:#555}.sw.on{background:var(--red)}
+.err{color:#ff6b9d;text-align:center;margin-top:12px;min-height:20px;font-size:14px}
+.code{font:900 54px/1 ui-monospace,Menlo,monospace;letter-spacing:10px;color:var(--grn);text-align:center;border:1px solid var(--line);background:#191546;border-radius:18px;padding:14px 8px 14px 18px;cursor:pointer}
+#qr{background:#fff;border-radius:18px;padding:12px;display:flex;justify-content:center;margin:0 auto 14px;width:max-content}
+.lbl{color:var(--mut);letter-spacing:.12em;text-transform:uppercase;font-size:12px;text-align:center;margin:14px 0 8px}
+.pl{display:flex;align-items:center;gap:10px;background:#272361;border-radius:18px;padding:10px 14px;margin-top:8px;animation:up .3s both}
+.pl .av{font-size:28px}.pl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;background:#0d3f3a;color:var(--grn);border-radius:8px;padding:4px 8px}
+.word{font-size:34px;font-weight:900;text-align:center;padding:22px 0}
+.opt{display:block;width:100%;text-align:left;background:#272361;color:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:8px;font:inherit;cursor:pointer}
+.opt.sel{border-color:#7c6cff;background:#3a3590}.opt.ok{background:#118a5f}.opt.no{background:#a82a35}
+.mut{color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#fff;color:#120e33;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:9;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+body{--ac:#d62f3b;--acx:#fff}
+body[data-th=spy]{background:radial-gradient(circle at 30% 0,#6b4a1e,#17100a 65%) fixed;--ac:#f0a030;--acx:#1a1205}
+body[data-th=quiz]{background:radial-gradient(circle at 30% 0,#2a6fd6,#0b2866 65%) fixed;--ac:#ffd23a;--acx:#1a1a1a}
+body[data-th=croc]{background:radial-gradient(circle at 30% 0,#14a56a,#063d2a 65%) fixed;--ac:#ffe14a;--acx:#1a1a1a}
+#app{max-width:1000px}
+.card{max-width:560px;margin:0 auto 14px;position:relative}
+.btn,.btn.g{background:var(--ac);color:var(--acx)}.btn.o{background:transparent;color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.code{color:var(--ac)}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.logo{font:900 22px system-ui;white-space:nowrap}.logo span{color:var(--ac)}.logo small{display:block;font:600 11px system-ui;color:var(--mut)}
+.top input{flex:1;border-radius:999px}
+.ib{background:#272361;color:#fff;border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;flex:none}.ib.on{color:#ff6b9d}
+.card>.ib:first-child{position:absolute;top:14px;left:14px}
+h2{margin:0 0 10px;font-size:22px;font-weight:900}
+.sec{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.pill{font-size:12px;background:#272361;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#fff;font-weight:700;width:max-content}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gc,.ban{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;position:relative;transition:transform .2s,border-color .2s;animation:up .4s both}
+.gc:hover{transform:translateY(-3px);border-color:#7c6cff}
+.gi{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:14px}.gi b{font-size:17px}
+.tile{font-size:34px;width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#3a3590,#1a1650);display:flex;align-items:center;justify-content:center;flex:none}
+.big2{margin:0 auto 6px;width:80px;height:80px;font-size:48px}
+.hrt{position:absolute;top:6px;right:8px;background:none;border:0;color:#ff6b9d;font-size:20px;cursor:pointer}
+.lob{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center}
+.lob .side{flex:0 0 300px;margin:0}.lob .main{flex:1 1 360px;min-width:0}
+.lob .ban{cursor:default;margin-bottom:12px}.chg{background:none;border:0;color:#fff;font:800 14px system-ui;cursor:pointer}
+.row.sp{justify-content:space-between}
+.btn.play{width:auto;padding:16px 44px;margin:0}
+.avi{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px 0}.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff55}.dots i.on{width:34px;border-radius:6px;background:var(--ac)}
+.rl .row .btn{margin-top:14px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{width:100%;margin:0}.modal #px{left:auto!important;right:12px}.pv{text-align:center;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="b1"></div><div class="b2"></div>
+<div id="app"></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const AV=["🦊","🐼","🐸","🦁","🐵","🐙","🦄","🐯","🐨","🐷"];
+const av=n=>AV[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AV.length];
+const LOCS=["Пляж","Школа","Больница","Кино","Аэропорт","Цирк","Ресторан","Космическая станция"];
+const WORDS=["Слон","Самолёт","Пицца","Футбол","Космонавт","Дождь","Робот","Мороженое","Гитара","Велосипед","Пират","Зеркало"];
+const ADULT=["Свидание","Поцелуй","Вечеринка до утра","Похмелье","Караоке"];
+const QZ=[["Столица Австралии?",["Канберра","Сидней","Мельбурн","Перт"]],["Сколько планет в Солнечной системе?",["8","7","9","10"]],["Какой океан самый большой?",["Тихий","Атлантический","Индийский","Северный Ледовитый"]],["Кто написал «Войну и мир»?",["Лев Толстой","Достоевский","Чехов","Пушкин"]],["Химический символ золота?",["Au","Ag","Fe","Go"]],["В каком году человек впервые полетел в космос?",["1961","1957","1969","1975"]],["Сколько струн у классической гитары?",["6","4","5","7"]],["Какое животное самое высокое?",["Жираф","Слон","Лось","Верблюд"]],["Столица Японии?",["Токио","Киото","Осака","Нагоя"]],["Сколько минут в сутках?",["1440","1240","1640","1360"]]];
+const GAMES0=[["spy","🕵️","Шпион","Все знают место, кроме шпиона · от 3 игроков",3],["quiz","🧠","Викторина","Отвечайте каждый на своём телефоне · от 2 игроков",2],["croc","🐊","Крокодил","Один показывает слово, остальные угадывают · от 2 игроков",2]];
+const GAMES=[["spy","🕵️","Шпион","Найди шпиона! Один не знает локацию, задавайте вопросы",3,[["🎭","Роли","Всем, кроме шпиона, показывают одно и то же место. Шпион его не знает."],["❓","Вопросы","Задавайте друг другу вопросы про место. Шпион старается не выдать себя."],["🗳️","Голосование","Обсудите и найдите шпиона. Хост раскроет ответ в конце."]]],
+["quiz","🧠","Квиз","Онлайн-квиз с вопросами на разные темы. Кто наберёт больше?",2,[["🧠","Вопросы","Каждый видит вопрос на своём телефоне и выбирает ответ."],["⏱️","Ответы","Когда ответят все, покажем правильный вариант и счёт."],["🏆","Победа","После 8 вопросов побеждает тот, кто набрал больше очков."]]],
+["croc","🐊","Крокодил","Один показывает слово, остальные угадывают",2,[["🤫","Слово","Одному игроку показывают слово. Остальные его не видят."],["🙌","Показ","Покажите слово жестами, без слов и звуков."],["✋","Угадали","Кто угадал, жмёт «Я угадал!»: оба получают очко, и теперь он показывает."]]]];
+let fq="",ff=0,gid="spy",rulesMode=null,pending="";
+let me={name:"",sex:"m",img:""},adult=true,isHost=false,code="",peer,hostConn,players=[],S={m:"lobby"};
+try{me.name=localStorage.getItem("pb-n")||"";me.img=localStorage.getItem("pb-i")||""}catch(e){}
+const words=()=>adult?WORDS.concat(ADULT):WORDS;
+const link=()=>location.origin+location.pathname+"?room="+code;
+const CFG={config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]}};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function show(h,th){if(th!==undefined)document.body.dataset.th=th||"";if(rulesMode){pending=h;return}app.innerHTML=h;const q=$("#qr");if(q&&window.QRCode)new QRCode(q,{text:link(),width:170,height:170})}
+
+function homeOld(err){
+ const jc=(new URLSearchParams(location.search).get("room")||"").toUpperCase().slice(0,4);
+ app.innerHTML='<div class="card"><div class="big">👻🎉👻</div><h1>'+(jc?"Войти в комнату":"Создать комнату")+'</h1><p class="sub">Введите имя и пригласите друзей</p>'+
+ '<div class="row"><input id="nm" maxlength="14" placeholder="Ваше имя" value="'+esc(me.name)+'"><div class="sx"><button data-s="m" class="'+(me.sex==="m"?"on":"")+'">♂</button><button data-s="f" class="'+(me.sex==="f"?"on":"")+'">♀</button></div></div>'+
+ (jc?"":'<div class="tg">18+ <button class="sw '+(adult?"on":"")+'" id="ad">'+(adult?"Вкл":"Выкл")+'</button></div>')+
+ '<button class="btn" id="go">'+(jc?"Войти · "+jc:"Создать комнату")+'</button>'+
+ (jc?"":'<div class="lbl">или войдите по коду</div><div class="row"><input id="cd" maxlength="4" placeholder="КОД" style="text-transform:uppercase;text-align:center;letter-spacing:6px"><button class="btn o" id="jn" style="margin:0;width:auto;padding:14px 22px">Войти</button></div>')+
+ '<div class="err" id="er">'+(err||"")+'</div><p class="sub"><a href="classic.html" style="color:var(--mut)">Игры на одном телефоне</a></p></div>';
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{me.sex=b.dataset.s;app.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x===b))});
+ if($("#ad"))$("#ad").onclick=e=>{adult=!adult;e.target.classList.toggle("on",adult);e.target.textContent=adult?"Вкл":"Выкл"};
+ $("#go").onclick=()=>jc?join(jc):create();
+ if($("#jn"))$("#jn").onclick=()=>join($("#cd").value);
+}
+function nameOk(){
+ me.name=$("#nm").value.trim().slice(0,14);
+ try{localStorage.setItem("pb-n",me.name)}catch(e){}
+ if(!me.name){$("#er").textContent="Введите имя";return false}
+ return true;
+}
+
+// ===== Хост =====
+function create(){
+ if(!nameOk())return;
+ isHost=true;
+ code=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join("");
+ $("#er").textContent="Создаём комнату…";
+ peer=new Peer("pbx-"+code,CFG);
+ peer.on("open",()=>{players=[{id:"host",name:me.name,sex:me.sex,img:me.img}];S={m:"lobby"};render()});
+ peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();create()}else home("Нет связи с сервером ("+e.type+"), попробуйте ещё раз")});
+ peer.on("connection",c=>{
+  c.on("data",d=>{
+   if(d.t==="hi"){
+    if(players.length>=10){c.send({t:"err",m:"Комната заполнена"});return}
+    if(S.m!=="lobby"&&S.m!=="pick"){c.send({t:"err",m:"Игра уже идёт"});return}players.push({id:c.peer,name:String(d.name).slice(0,14),sex:d.sex,img:okImg(d.img),c});render();
+   }else if(d.t==="prof"){const p=players.find(x=>x.id===c.peer);if(p){p.name=String(d.name||p.name).slice(0,14);p.img=okImg(d.img);render()}}else if(d.t==="a"){const p=players.find(x=>x.id===c.peer);if(p)act(p,String(d.a))}
+  });
+  c.on("close",()=>{players=players.filter(x=>x.id!==c.peer);fix();render()});
+ });
+}
+function fix(){
+ if(S.m==="rules")maybeStart();
+ if(S.m==="quiz"&&!S.show&&S.i<S.qs.length)chk();
+ if(S.m==="croc"&&!players.some(x=>x.id===S.ex))S.ex=players[0].id;
+}
+function render(){players.forEach(p=>{const h=view(p);if(p.id==="host")show(h,gid);else try{p.c.send({t:"scr",h,th:gid})}catch(e){}})}
+function start(g){
+ const G=GAMES.find(x=>x[0]===g);
+ if(!G)return;
+ if(players.length<G[4]){S={m:"pick",err:"Нужно игроков: "+G[4]};return}
+ if(g==="spy")S={m:"spy",loc:pick(LOCS),spy:pick(players).id};
+ if(g==="quiz")S={m:"quiz",i:0,a:{},sc:{},show:0,qs:sh(QZ).slice(0,8).map(q=>({q:q[0],o:sh(q[1]),c:q[1][0]}))};
+ if(g==="croc")S={m:"croc",ex:pick(players).id,w:pick(words()),sc:{}};
+}
+function act(p,a){
+ const H=p.id==="host";
+ if(H&&a==="pick")S={m:"pick"};
+ else if(H&&a==="lobby")S={m:"lobby"};
+ else if(H&&a==="ad")adult=!adult;
+ else if(H&&a.startsWith("g:")){gid=a.slice(2);S={m:"lobby"}}
+ else if(H&&a==="play")goRules();
+ else if(S.m==="rules"&&a==="rdy"){S.rdy[p.id]=1;maybeStart()}
+ else if(S.m==="rules"&&H&&a==="force")start(gid);
+ else if(S.m==="spy"&&H&&a==="rev")S.rev=1;
+ else if(S.m==="quiz")quiz(p,a);
+ else if(S.m==="croc")croc(p,a);
+ render();
+}
+function chk(){
+ if(players.every(x=>S.a[x.id]!=null)){const q=S.qs[S.i];players.forEach(x=>{if(q.o[S.a[x.id]]===q.c)S.sc[x.id]=(S.sc[x.id]||0)+1});S.show=1}
+}
+function quiz(p,a){
+ if(a.startsWith("o:")&&!S.show&&S.a[p.id]==null&&S.i<S.qs.length){S.a[p.id]=+a.slice(2);chk()}
+ else if(p.id==="host"&&a==="nx"&&S.show){S.i++;S.a={};S.show=0}
+}
+function croc(p,a){
+ if(a==="me"&&p.id!==S.ex){S.sc[p.id]=(S.sc[p.id]||0)+1;S.sc[S.ex]=(S.sc[S.ex]||0)+1;S.ex=p.id;S.w=pick(words())}
+ else if(a==="sk"&&p.id===S.ex)S.w=pick(words());
+}
+
+// ===== Экраны =====
+const plistOld=()=>players.map(p=>'<div class="pl"><span class="av">'+av(p.name)+'</span><span class="nm">'+esc(p.name)+'</span><span>'+(p.sex==="f"?"♀":"♂")+'</span>'+(p.id==="host"?'<span class="tag">ХОСТ</span>':"")+'</div>').join("");
+const scores=()=>players.map(x=>'<span class="tag" style="margin:2px;display:inline-block">'+esc(x.name)+': '+(S.sc[x.id]||0)+'</span>').join("");
+function lobbyOld(H){
+ return '<div class="card"><div id="qr"></div><div class="lbl">Подключение игроков</div><div class="code" data-l="copy">'+code+'</div><button class="btn o" data-l="inv">Пригласить</button>'+
+ (H?'<button class="btn g" data-a="pick">Выбрать игру ›</button>':'<p class="sub" style="margin-top:14px">Ждём, пока хост выберет игру…</p>')+
+ '<div class="tg">18+ '+(H?'<button class="sw '+(adult?"on":"")+'" data-a="ad">'+(adult?"Вкл":"Выкл")+'</button>':'<b>'+(adult?"Вкл":"Выкл")+'</b>')+'</div>'+
+ '<div class="lbl">Игроки · '+players.length+'</div>'+plist()+'</div>';
+}
+function view(p){
+ const H=p.id==="host",bk=H?'<button class="btn o" data-a="lobby">Закончить игру</button>':"";
+ if(S.m==="rules")return rulesWait(H);
+ if(S.m==="lobby"||(S.m==="pick"&&!H))return lobbyV(p);
+ if(S.m==="pick")return '<div class="card"><h1>Выбрать игру</h1>'+(S.err?'<div class="err">'+S.err+'</div>':"")+GAMES.map(g=>'<button class="opt" data-a="g:'+g[0]+'">'+g[1]+' <b>'+g[2]+'</b><br><span class="mut">'+g[3]+'</span></button>').join("")+'<button class="btn o" data-a="lobby">Назад</button></div>';
+ if(S.m==="spy"){
+  const sp=players.find(x=>x.id===S.spy);
+  return '<div class="card"><div class="big">🕵️</div>'+(p.id===S.spy?'<div class="word" style="color:#ff6b9d">Ты ШПИОН</div><p class="sub">Выясни место по вопросам игроков</p>':'<p class="sub">Место:</p><div class="word">'+S.loc+'</div><p class="sub">Найди шпиона вопросами</p>')+
+  (S.rev?'<p class="sub">Шпион: <b>'+esc(sp?sp.name:"—")+'</b> · место: '+S.loc+'</p>':H?'<button class="btn g" data-a="rev">Раскрыть шпиона</button>':"")+bk+'</div>';
+ }
+ if(S.m==="quiz"){
+  if(S.i>=S.qs.length){
+   const r=[...players].sort((a,b)=>(S.sc[b.id]||0)-(S.sc[a.id]||0));
+   return '<div class="card"><div class="big">🏆</div><h1>Итоги</h1>'+r.map((x,k)=>'<div class="pl"><span class="av">'+(["🥇","🥈","🥉"][k]||av(x.name))+'</span><span class="nm">'+esc(x.name)+'</span><b>'+(S.sc[x.id]||0)+'</b></div>').join("")+bk+'</div>';
+  }
+  const q=S.qs[S.i],my=S.a[p.id],d=S.show;
+  const o=q.o.map((t,k)=>'<button class="opt '+(d?(t===q.c?"ok":k===my?"no":""):(k===my?"sel":""))+'" '+(d||my!=null?"":'data-a="o:'+k+'"')+'>'+esc(t)+'</button>').join("");
+  return '<div class="card"><p class="mut">Вопрос '+(S.i+1)+'/'+S.qs.length+' · ответили '+Object.keys(S.a).length+'/'+players.length+'</p><h1 style="font-size:24px">'+esc(q.q)+'</h1>'+o+
+  (d?(H?'<button class="btn g" data-a="nx">Дальше</button>':'<p class="sub" style="margin-top:12px">Ждём хоста…</p>'):"")+'<div class="lbl">Счёт</div>'+scores()+bk+'</div>';
+ }
+ if(S.m==="croc"){
+  const ex=players.find(x=>x.id===S.ex)||players[0];
+  return '<div class="card">'+(p.id===ex.id?'<p class="sub">Вы показываете слово:</p><div class="word">'+esc(S.w)+'</div><button class="btn o" data-a="sk">Другое слово</button>':'<p class="sub">'+esc(ex.name)+' показывает слово</p><div class="word">🤔</div><button class="btn g" data-a="me">Я угадал!</button>')+'<div class="lbl">Счёт</div>'+scores()+bk+'</div>';
+ }
+ return lobbyV(p);
+}
+
+// ===== Клиент =====
+function join(cd){
+ if(!nameOk())return;
+ code=String(cd).trim().toUpperCase();
+ if(code.length!==4){$("#er").textContent="Введите 4-значный код";return}
+ $("#er").textContent="Подключаемся…";
+ isHost=false;peer=new Peer(CFG);
+ const to=setTimeout(()=>{peer.destroy();home("Не удалось соединиться с хостом. Хост должен держать вкладку открытой. Попробуйте Wi-Fi.")},20000);
+ peer.on("open",()=>{
+  hostConn=peer.connect("pbx-"+code,{reliable:true});
+  hostConn.on("open",()=>{clearTimeout(to);hostConn.send({t:"hi",name:me.name,sex:me.sex,img:me.img})});
+  hostConn.on("data",d=>{if(d.t==="scr")show(d.h,d.th);else if(d.t==="rules")startRules(d.g);else if(d.t==="err"){peer.destroy();home(d.m)}});
+  hostConn.on("close",()=>{peer.destroy();home("Хост закрыл комнату")});
+  hostConn.on("error",()=>{clearTimeout(to);peer.destroy();home("Ошибка соединения с хостом")});
+ });
+ peer.on("error",e=>{clearTimeout(to);home(e.type==="peer-unavailable"?"Комната "+code+" не найдена. Проверьте код, хост должен держать вкладку открытой.":"Ошибка связи ("+e.type+")")});
+}
+
+const okImg=s=>typeof s==="string"&&s.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)?s:"";
+const FAV=(()=>{try{return new Set(JSON.parse(localStorage.getItem("pb-f")||"[]"))}catch(e){return new Set()}})();
+const avt=x=>x.img?'<img class="avi" src="'+x.img+'" alt="">':'<span class="av">'+av(x.name)+'</span>';
+const gcard=g=>'<div class="gc" data-l="open:'+g[0]+'"><span class="tile">'+g[1]+'</span><div class="gi"><b>'+g[2]+'</b><span class="mut">'+g[3]+'</span><span class="pill">'+g[4]+'+ игроков</span></div><button class="hrt" data-l="fav:'+g[0]+'">'+(FAV.has(g[0])?"♥":"♡")+'</button></div>';
+const flt=()=>GAMES.filter(g=>(!ff||FAV.has(g[0]))&&(g[2]+g[3]).toLowerCase().includes(fq));
+function home(err){
+ const jc=(new URLSearchParams(location.search).get("room")||"").toUpperCase().slice(0,4);
+ if(jc)return setup(null,jc,err);
+ rulesMode=null;document.body.dataset.th="";
+ app.innerHTML='<div class="top"><div class="logo">🎲 party<span>box</span><small>Игры для вечеринок</small></div><input id="sq" placeholder="Найти игру…" value="'+esc(fq)+'"><button class="ib '+(ff?"on":"")+'" data-l="ff">♥</button></div>'+
+ '<div class="card"><h2>Есть код комнаты?</h2><div class="row"><input id="cd" maxlength="4" placeholder="A B C D" style="text-transform:uppercase;text-align:center;letter-spacing:6px"><button class="btn" id="jn" style="margin:0;width:auto;padding:14px 24px">Войти</button></div><div class="err">'+(err||"")+'</div></div>'+
+ '<h2 class="sec">Игры <span class="pill" id="gn"></span></h2><div class="grid" id="gl"></div><p class="sub" style="margin-top:20px"><a href="classic.html" style="color:var(--mut)">Игры на одном телефоне</a></p>';
+ gl();
+ $("#jn").onclick=()=>{const c=$("#cd").value.trim().toUpperCase();c.length===4?setup(null,c):home("Введите 4-значный код")};
+}
+function gl(){const l=flt();$("#gn").textContent=l.length+" игр";$("#gl").innerHTML=l.length?l.map(gcard).join(""):'<p class="mut">Ничего не найдено</p>'}
+function setup(g,code,er){
+ const G0=g&&GAMES.find(x=>x[0]===g);if(G0)gid=g;
+ document.body.dataset.th=G0?g:"";
+ app.innerHTML='<div class="card"><button class="ib" data-l="home">←</button>'+(G0?'<div class="tile big2">'+G0[1]+'</div><h1>'+G0[2]+'</h1>':'<div class="big">👻🎉👻</div><h1>Войти · '+code+'</h1>')+'<p class="sub">Введите имя и пригласите друзей</p>'+
+ '<div class="row"><input id="nm" maxlength="14" placeholder="Ваше имя" value="'+esc(me.name)+'"><div class="sx"><button data-s="m" class="'+(me.sex==="m"?"on":"")+'">♂</button><button data-s="f" class="'+(me.sex==="f"?"on":"")+'">♀</button></div></div>'+
+ (G0?'<div class="tg">18+ <button class="sw '+(adult?"on":"")+'" id="ad">'+(adult?"Вкл":"Выкл")+'</button></div>':"")+
+ '<button class="btn" id="go">'+(G0?"Создать комнату":"Войти")+'</button><div class="err" id="er">'+(er||"")+'</div></div>';
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{me.sex=b.dataset.s;app.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x===b))});
+ if($("#ad"))$("#ad").onclick=e=>{adult=!adult;e.target.classList.toggle("on",adult);e.target.textContent=adult?"Вкл":"Выкл"};
+ $("#go").onclick=()=>G0?create():join(code);
+}
+function lobbyV(p){
+ const H=p.id==="host",g=GAMES.find(x=>x[0]===gid),ok=players.length>=g[4];
+ return '<div class="lob"><div class="card side"><div id="qr"></div><div class="lbl">Подключение игроков</div><div class="code" data-l="copy">'+code+'</div><button class="btn o" data-l="inv">Пригласить</button></div>'+
+ '<div class="main"><div class="ban"><span class="tile">'+g[1]+'</span><div class="gi"><b>'+g[2]+'</b><span class="mut">'+g[3]+'</span></div>'+(H?'<button class="chg" data-a="pick">Сменить ›</button>':"")+'</div>'+
+ '<div class="row sp"><h2>Игроки · '+players.length+'</h2><div class="tg" style="margin:0">18+ '+(H?'<button class="sw '+(adult?"on":"")+'" data-a="ad">'+(adult?"Вкл":"Выкл")+'</button>':'<b>'+(adult?"Вкл":"Выкл")+'</b>')+'</div></div>'+
+ players.map(x=>'<div class="pl"'+(x.id===p.id?' data-l="prof"':"")+'>'+avt(x)+'<span class="nm">'+esc(x.name)+(x.id===p.id?" ✎":"")+'</span><span>'+(x.sex==="f"?"♀":"♂")+'</span>'+(x.id==="host"?'<span class="tag">ХОСТ</span>':"")+'</div>').join("")+
+ '<div class="row" style="margin-top:16px">'+(H?'<button class="btn play" '+(ok?'data-a="play"':"disabled")+'>Играть</button><span class="mut">'+(ok?"":"Нужно минимум "+g[4]+" игрока")+'</span>':'<span class="mut">Ждём, пока хост нажмёт «Играть»…</span>')+'</div></div></div>';
+}
+function goRules(){
+ const g=GAMES.find(x=>x[0]===gid);
+ if(S.m!=="lobby"||players.length<g[4])return;
+ S={m:"rules",rdy:{}};
+ players.forEach(x=>{if(x.id==="host")startRules(gid);else try{x.c.send({t:"rules",g:gid})}catch(e){}});
+}
+function maybeStart(){if(players.every(x=>S.rdy[x.id]))start(gid)}
+function rulesWait(H){
+ const n=players.filter(x=>S.rdy[x.id]).length;
+ return '<div class="card"><div class="big">📖</div><h1>Ждём игроков</h1><p class="sub">Прочитали правила: '+n+'/'+players.length+'</p>'+players.map(x=>'<div class="pl">'+avt(x)+'<span class="nm">'+esc(x.name)+'</span><span>'+(S.rdy[x.id]?"✅":"📖")+'</span></div>').join("")+(H?'<button class="btn o" data-a="force">Начать без ожидания</button>':"")+'</div>';
+}
+function startRules(g){pending=app.innerHTML;rulesMode={r:GAMES.find(x=>x[0]===g)[5],i:0};drawRules()}
+function drawRules(){
+ const r=rulesMode.r,i=rulesMode.i,s=r[i],last=i===r.length-1;
+ app.innerHTML='<div class="card rl"><div class="big">'+s[0]+'</div><h1>'+s[1]+'</h1><p class="sub">'+s[2]+'</p><div class="dots">'+r.map((_,k)=>'<i class="'+(k===i?"on":"")+'"></i>').join("")+'</div><div class="row">'+(i?'<button class="btn o" data-l="rp" style="width:auto;padding:16px 24px">←</button>':"")+'<button class="btn" data-l="'+(last?"rd":"rn")+'">'+(last?"Я готов ✓":"Далее →")+'</button></div></div>';
+}
+function resize(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);cb(c.toDataURL("image/jpeg",.7))};i.src=r.result};r.readAsDataURL(f)}
+function profile(){
+ let img=me.img;const m=document.createElement("div");m.className="modal";document.body.appendChild(m);
+ const q=s=>m.querySelector(s);
+ function draw(){
+  m.innerHTML='<div class="card"><button class="ib" id="px">×</button><h2>Профиль</h2><div class="pv">'+(img?'<img class="avi" style="width:96px;height:96px" src="'+img+'" alt="">':'<span class="av" style="font-size:64px">'+av(me.name||"?")+'</span>')+'</div><input id="pn" maxlength="14" value="'+esc(me.name)+'"><label class="btn o" style="text-align:center">📷 Загрузить фото<input type="file" id="pf" accept="image/*" hidden></label>'+(img?'<button class="btn o" id="pr">Убрать фото</button>':"")+'<button class="btn" id="ps">Сохранить</button></div>';
+  q("#px").onclick=()=>m.remove();
+  q("#pf").onchange=e=>{const f=e.target.files[0];me.name=q("#pn").value;if(f)resize(f,u=>{img=u;draw()})};
+  if(q("#pr"))q("#pr").onclick=()=>{me.name=q("#pn").value;img="";draw()};
+  q("#ps").onclick=()=>{me.name=q("#pn").value.trim().slice(0,14)||"Игрок";me.img=img;try{localStorage.setItem("pb-n",me.name);localStorage.setItem("pb-i",img)}catch(e){}
+   if(isHost){players[0].name=me.name;players[0].img=img;render()}else hostConn.send({t:"prof",name:me.name,img});m.remove()};
+ }
+ draw();
+}
+function local(k){
+ const [a,b]=k.split(":");
+ if(a==="open")setup(b);
+ else if(a==="home"){history.replaceState(null,"",location.pathname);home()}
+ else if(a==="ff"){ff=!ff;home()}
+ else if(a==="fav"){FAV.has(b)?FAV.delete(b):FAV.add(b);try{localStorage.setItem("pb-f",JSON.stringify([...FAV]))}catch(e){}home()}
+ else if(a==="rn"){rulesMode.i++;drawRules()}
+ else if(a==="rp"){rulesMode.i--;drawRules()}
+ else if(a==="rd"){rulesMode=null;app.innerHTML=pending;isHost?act(players[0],"rdy"):hostConn.send({t:"a",a:"rdy"})}
+ else if(a==="prof")profile();
+ else return false;
+ return true;
+}
+app.addEventListener("input",e=>{if(e.target.id==="sq"){fq=e.target.value.trim().toLowerCase();gl()}});
+app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");
+ if(b){const a=b.dataset.a;if(isHost)act(players[0],a);else if(hostConn&&hostConn.open)hostConn.send({t:"a",a});return}
+ const l=e.target.closest("[data-l]");
+ if(!l)return;
+ if(local(l.dataset.l))return;if(l.dataset.l==="copy"){try{navigator.clipboard.writeText(code)}catch(x){}toast("Код скопирован")}
+ else if(navigator.share)navigator.share({title:"PartyBox",text:"Заходи играть! Код: "+code,url:link()}).catch(()=>{});
+ else{try{navigator.clipboard.writeText(link())}catch(x){}toast("Ссылка скопирована")}
+});
+home();
+</script>
+</body>
+</html>
