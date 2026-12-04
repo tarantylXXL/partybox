@@ -82,10 +82,12 @@ h2{margin:0 0 10px;font-size:22px;font-weight:900}
 <div class="b1"></div><div class="b2"></div>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),app=$("#app");
+function ld(u){const e=document.createElement("script");e.src=u.shift();e.onerror=()=>{if(u.length)ld(u)};document.head.appendChild(e)}
+ld(["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"]);
+ld(["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"]);
+const noLib="Не загрузилась библиотека связи (возможно, заблокирован CDN). Подождите пару секунд, обновите страницу или попробуйте другую сеть/VPN.";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -131,12 +133,14 @@ function nameOk(){
 // ===== Хост =====
 function create(){
  if(!nameOk())return;
+ if(typeof Peer==="undefined"){$("#er").textContent=noLib;return}
  isHost=true;
  code=Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join("");
  $("#er").textContent="Создаём комнату…";
  peer=new Peer("pbx-"+code,CFG);
- peer.on("open",()=>{players=[{id:"host",name:me.name,sex:me.sex,img:me.img}];S={m:"lobby"};render()});
- peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();create()}else home("Нет связи с сервером ("+e.type+"), попробуйте ещё раз")});
+ const t=setTimeout(()=>{peer.destroy();home("Сервер PeerJS не отвечает. Попробуйте другую сеть (мобильный интернет или VPN).")},12000);
+ peer.on("open",()=>{clearTimeout(t);players=[{id:"host",name:me.name,sex:me.sex,img:me.img}];S={m:"lobby"};render()});
+ peer.on("error",e=>{clearTimeout(t);if(e.type==="unavailable-id"){peer.destroy();create()}else home("Нет связи с сервером PeerJS ("+e.type+"). Возможно, он недоступен в вашей сети.")});
  peer.on("connection",c=>{
   c.on("data",d=>{
    if(d.t==="hi"){
@@ -226,6 +230,7 @@ function view(p){
 // ===== Клиент =====
 function join(cd){
  if(!nameOk())return;
+ if(typeof Peer==="undefined"){$("#er").textContent=noLib;return}
  code=String(cd).trim().toUpperCase();
  if(code.length!==4){$("#er").textContent="Введите 4-значный код";return}
  $("#er").textContent="Подключаемся…";
@@ -238,7 +243,7 @@ function join(cd){
   hostConn.on("close",()=>{peer.destroy();home("Хост закрыл комнату")});
   hostConn.on("error",()=>{clearTimeout(to);peer.destroy();home("Ошибка соединения с хостом")});
  });
- peer.on("error",e=>{clearTimeout(to);home(e.type==="peer-unavailable"?"Комната "+code+" не найдена. Проверьте код, хост должен держать вкладку открытой.":"Ошибка связи ("+e.type+")")});
+ peer.on("error",e=>{clearTimeout(to);home(e.type==="peer-unavailable"?"Комната "+code+" не найдена. Проверьте код, хост должен держать вкладку открытой.":"Нет связи с сервером PeerJS ("+e.type+"). Возможно, он недоступен в вашей сети.")});
 }
 
 const okImg=s=>typeof s==="string"&&s.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)?s:"";
